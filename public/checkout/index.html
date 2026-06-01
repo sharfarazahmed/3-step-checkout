@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Brimsedge — Secure Checkout</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#0F766E"/>
+          <stop offset="1" stop-color="#10B981"/>
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#bg)"/>
+      <path d="M12 27 L20 11 L28 27 M15.5 21 H24.5" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <span class="brand-name">Brimsedge</span>
+  </div>
+  <div class="secure">🔒 Secure checkout</div>
+</header>
+
+<main class="layout">
+  <section class="checkout">
+    <!-- Progress -->
+    <div class="progress" id="progress">
+      <div class="step-pill" data-step="1"><span class="num">1</span><span class="lbl">Summary</span></div>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <div class="step-pill" data-step="2"><span class="num">2</span><span class="lbl">Details</span></div>
+      <div class="bar"><div class="bar-fill" id="barFill2"></div></div>
+      <div class="step-pill" data-step="3"><span class="num">3</span><span class="lbl">Payment</span></div>
+    </div>
+
+    <!-- STEP 1 -->
+    <section class="step" id="step-1">
+      <h2>Order summary</h2>
+      <p class="muted">Review your course and apply a coupon.</p>
+
+      <div class="course-card">
+        <div class="course-img" aria-hidden="true">
+          <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#0F766E"/>
+                <stop offset="1" stop-color="#34D399"/>
+              </linearGradient>
+            </defs>
+            <rect width="600" height="400" fill="url(#cg)"/>
+            <text x="50%" y="50%" text-anchor="middle" fill="white" font-family="Space Grotesk" font-size="48" font-weight="700">async / await</text>
+            <text x="50%" y="62%" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-family="Inter" font-size="18">Foundations Course</text>
+          </svg>
+        </div>
+        <div class="course-meta">
+          <h3 id="courseTitle">Course title</h3>
+          <p id="courseDesc" class="muted"></p>
+        </div>
+      </div>
+
+      <div class="coupon">
+        <label for="couponInput">Coupon code</label>
+        <div class="coupon-row">
+          <input id="couponInput" placeholder="e.g. SAVE10" autocomplete="off" />
+          <button class="btn ghost" id="applyCoupon" type="button">Apply</button>
+        </div>
+        <div class="field-msg" id="couponMsg"></div>
+      </div>
+
+      <div class="actions">
+        <span></span>
+        <button class="btn primary" data-next="2">Continue to details →</button>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step" id="step-2" hidden>
+      <h2>Your details</h2>
+      <p class="muted">We'll send your receipt and access link here.</p>
+      <form id="detailsForm" novalidate>
+        <div class="grid-2">
+          <div class="field">
+            <label for="fullName">Full name</label>
+            <input id="fullName" name="fullName" autocomplete="name" />
+            <div class="field-msg"></div>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" />
+            <div class="field-msg"></div>
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" placeholder="+1 555 123 4567" autocomplete="tel" />
+            <div class="field-msg"></div>
+          </div>
+          <div class="field">
+            <label for="country">Country</label>
+            <select id="country" name="country"><option value="">Select…</option></select>
+            <div class="field-msg"></div>
+          </div>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="terms" />
+          <span>I agree to the <a href="#" onclick="event.preventDefault()">Terms</a> and <a href="#" onclick="event.preventDefault()">Privacy Policy</a>.</span>
+        </label>
+        <div class="field-msg" id="termsMsg"></div>
+      </form>
+      <div class="actions">
+        <button class="btn ghost" data-prev="1">← Back</button>
+        <button class="btn primary" data-next="3">Continue to payment →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step" id="step-3" hidden>
+      <h2>Payment</h2>
+      <p class="muted">This is a simulation. No real charges.</p>
+      <form id="payForm" novalidate>
+        <div class="field">
+          <label for="cardNumber">Card number</label>
+          <input id="cardNumber" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="19" />
+          <div class="field-msg"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="expiry">Expiry (MM/YY)</label>
+            <input id="expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5" />
+            <div class="field-msg"></div>
+          </div>
+          <div class="field">
+            <label for="cvv">CVV</label>
+            <input id="cvv" type="password" inputmode="numeric" autocomplete="cc-csc" placeholder="•••" maxlength="3" />
+            <div class="field-msg"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cardholder">Cardholder name</label>
+          <input id="cardholder" autocomplete="cc-name" />
+          <div class="field-msg"></div>
+        </div>
+      </form>
+      <div class="actions">
+        <button class="btn ghost" data-prev="2">← Back</button>
+        <button class="btn primary" id="payNow">
+          <span class="btn-label">Pay <span id="payAmount"></span></span>
+          <span class="spinner" hidden></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- CONFIRMATION -->
+    <section class="step confirm" id="step-4" hidden>
+      <div class="checkmark-wrap" aria-hidden="true">
+        <svg class="checkmark" viewBox="0 0 52 52">
+          <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+          <path class="checkmark-check" fill="none" d="M14 27 l8 8 l16 -18"/>
+        </svg>
+      </div>
+      <h2>Payment successful</h2>
+      <p class="muted">A receipt has been emailed to <strong id="confirmEmail"></strong>.</p>
+      <div class="confirm-card">
+        <div class="row"><span>Order ID</span><strong id="orderId"></strong></div>
+        <div class="row"><span>Date</span><strong id="orderDate"></strong></div>
+        <div class="row"><span>Customer</span><strong id="confirmName"></strong></div>
+        <div class="row"><span>Course</span><strong id="confirmCourse"></strong></div>
+        <div class="row"><span>Total paid</span><strong id="confirmTotal"></strong></div>
+      </div>
+      <div class="actions center">
+        <button class="btn primary" id="downloadReceipt">Download receipt (PDF)</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-toggle" id="sidebarToggle" aria-expanded="true">
+      <span>Order summary</span>
+      <strong id="sidebarTotalMini"></strong>
+      <span class="chev">▾</span>
+    </button>
+    <div class="sidebar-body" id="sidebarBody">
+      <div class="side-course">
+        <div class="thumb" aria-hidden="true"></div>
+        <div>
+          <div class="t" id="sideTitle"></div>
+          <div class="muted small">4-hour self-paced course</div>
+        </div>
+      </div>
+      <hr/>
+      <div class="line"><span>Subtotal</span><span id="subtotal"></span></div>
+      <div class="line discount" id="discountLine" hidden><span id="discountLabel">Discount</span><span id="discountAmt"></span></div>
+      <div class="line"><span>Tax</span><span>$0.00</span></div>
+      <hr/>
+      <div class="line total"><span>Total</span><span id="total"></span></div>
+      <div class="trust">
+        <div>🔒 SSL encrypted</div>
+        <div>↩ 14-day refund</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">© <span id="yr"></span> Brimsedge. All rights reserved.</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
